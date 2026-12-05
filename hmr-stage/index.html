@@ -26,10 +26,15 @@
     margin: 0; background: var(--bg); color: var(--fg);
     font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
     line-height: 1.75; -webkit-font-smoothing: antialiased;
+    /* Break Japanese text between phrases (文節), not in the middle of words. */
+    word-break: auto-phrase; line-break: strict;
   }
+  h1, h2, .en, .venue, .caption, .lead, .step, .lbl, figcaption { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  .nb { display: inline-block; }
   a { color: var(--accent); }
   .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
-  section { padding: 56px 0; }
+  section, section.wrap { padding-top: 56px; padding-bottom: 56px; }
   section.alt { background: var(--bg-alt); }
   h2 { font-size: 1.5rem; margin: 0 0 8px; letter-spacing: .02em; }
   h2 + .lead { color: var(--muted); margin: 0 0 28px; }
@@ -44,7 +49,7 @@
   .si-logo { position: absolute; top: 16px; right: 20px; }
   .si-logo img { height: 80px; width: auto; display: block; }
   @media (max-width: 700px) { .si-logo img { height: 52px; } header { padding-top: 84px; } }
-  .venue { display: inline-block; margin-top: 6px; padding: 2px 12px; border-radius: 999px;
+  .venue { display: inline-block; max-width: 100%; margin-top: 6px; padding: 2px 12px; border-radius: 999px;
            background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .95rem; }
   .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px;
@@ -129,14 +134,14 @@
 <body>
 
 <header class="wrap">
-  <h1>単眼 Human Mesh Recovery を用いた<br>リアルタイム映像演出システム</h1>
+  <h1><span class="nb">単眼 Human Mesh Recovery を用いた</span><br><span class="nb">リアルタイム映像演出システム</span></h1>
   <p class="en">A Real-Time Stage Visual Effects System Using Monocular Human Mesh Recovery</p>
   <p class="authors">木村 優汰<sup>1,2</sup>　小島 諒介<sup>1,2</sup></p>
   <p class="affil"><sup>1</sup>京都大学　<sup>2</sup>理化学研究所</p>
   <a class="si-logo" href="https://si2026.sice-si.org/" title="SI2026 公式サイト">
     <img src="img/si2026_logo.png" alt="SI2026 OSAKA">
   </a>
-  <span class="venue">第27回計測自動制御学会システムインテグレーション部門講演会 (SI2026)　1B5-17</span>
+  <span class="venue"><span class="nb">第27回計測自動制御学会</span><span class="nb">システムインテグレーション部門講演会</span> <span class="nb">(SI2026)　1B5-17</span></span>
 
   <div class="links">
     <a class="btn" href="https://drive.google.com/file/d/1abdADyrS5j_-mOSZq6a9mv4XBnpAOiBG/view?usp=sharing">
