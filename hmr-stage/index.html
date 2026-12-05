@@ -60,7 +60,8 @@
   .overview img { width: 100%; display: block; background: #fff; border-radius: var(--radius);
                   border: 1px solid var(--line); padding: 12px; }
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
-  .step { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .overview h2 { margin-bottom: 20px; }
+  .step { padding: 0 4px; }
   .step b { display: block; color: var(--accent); margin-bottom: 4px; }
   .step span { font-size: .92rem; color: var(--muted); }
 
@@ -75,6 +76,11 @@
   .grid { display: grid; gap: 12px; }
   .grid.g4 { grid-template-columns: repeat(4, 1fr); }
   .grid.g3 { grid-template-columns: repeat(3, 1fr); }
+  /* comparison: large input on the left, 3x2 effects on the right */
+  .grid.cmp { grid-template-columns: repeat(5, 1fr); }
+  .grid.cmp .tile.input { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; }
+  .grid.cmp .tile.input video { flex: 1; height: 0; min-height: 0; aspect-ratio: auto; }
+  .tile.input figcaption { color: var(--fg); font-weight: 600; }
   .tile { position: relative; margin: 0; cursor: zoom-in; }
   .tile video { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 8px;
                 background: #ccc; object-fit: cover; }
@@ -110,10 +116,13 @@
                   font-size: 2rem; cursor: pointer; line-height: 1; }
 
   @media (max-width: 860px) {
-    .grid.g4, .grid.g3, .stats, .steps { grid-template-columns: repeat(2, 1fr); }
+    .grid.g4, .grid.g3, .grid.cmp, .stats, .steps { grid-template-columns: repeat(2, 1fr); }
+    .grid.cmp .tile.input { grid-row: auto; display: block; }
+    .grid.cmp .tile.input video { height: auto; aspect-ratio: 16 / 9; }
   }
   @media (max-width: 520px) {
-    .grid.g4, .grid.g3, .stats, .steps { grid-template-columns: 1fr; }
+    .grid.g4, .grid.g3, .grid.cmp, .stats, .steps { grid-template-columns: 1fr; }
+    .grid.cmp .tile.input { grid-column: auto; }
   }
 </style>
 </head>
@@ -161,7 +170,6 @@
 
 <section class="wrap overview">
   <h2>システム構成</h2>
-  <p class="lead">入力映像 → 量子化 HMR → UDP 配信 → 仮想空間での駆動・描画 → クロマキー合成</p>
   <img src="img/system_overview.png" alt="システム全体像：入力映像を量子化HMRモデルでSMPLパラメータに変換し、Unreal Engine の仮想空間で描画、クロマキー合成で元映像に重畳する" loading="lazy">
   <div class="steps">
     <div class="step"><b>(1) 量子化 HMR</b><span>SAT-HMR の線形層を INT8 化（W8A8）し、Encoder / Decoder / Heads を個別にコンパイル</span></div>
@@ -183,9 +191,9 @@
 
 <section class="wrap">
   <h2>同一動作での演出比較</h2>
-  <p class="lead">1 つのシーケンスに 6 種類の演出を適用した結果を並べて表示します。</p>
+  <p class="lead">左が元の入力動画（CMU Panoptic Studio）、右が同じ入力に 6 種類の演出を適用した結果です。再生位置は入力動画に揃えています。</p>
   <div class="tabs" role="tablist" id="seqTabs"></div>
-  <div class="grid g3" id="seqGrid"></div>
+  <div class="grid cmp" id="seqGrid"></div>
 </section>
 
 <section class="alt">
@@ -252,9 +260,11 @@ const io = new IntersectionObserver(entries => {
   }
 }, { threshold: 0.25 });
 
+const INPUT = { id: 'input', name: '入力動画' };
+
 function tile(seq, eff, caption) {
   const fig = document.createElement('figure');
-  fig.className = 'tile';
+  fig.className = eff === INPUT ? 'tile input' : 'tile';
   const v = document.createElement('video');
   v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
   v.poster = `posters/${seq}_${eff.id}.jpg`;
@@ -299,7 +309,13 @@ makeTabs(document.getElementById('effectTabs'), EFFECTS, e => e.name, eff => {
 const seqGrid = document.getElementById('seqGrid');
 makeTabs(document.getElementById('seqTabs'), SEQS, seqLabel, seq => {
   clearGrid(seqGrid);
+  seqGrid.append(tile(seq, INPUT, '入力動画'));
   EFFECTS.forEach(eff => seqGrid.append(tile(seq, eff, eff.name)));
+  // All clips share the same 450 frames: keep the effects in step with the input.
+  const [leader, ...followers] = seqGrid.querySelectorAll('video');
+  const sync = f => { if (!f.paused && Math.abs(f.currentTime - leader.currentTime) > 0.2) f.currentTime = leader.currentTime; };
+  leader.addEventListener('timeupdate', () => followers.forEach(sync));
+  followers.forEach(f => f.addEventListener('playing', () => sync(f)));
 });
 
 const dlg = document.getElementById('lightbox');
