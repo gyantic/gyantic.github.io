@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>単眼 Human Mesh Recovery を用いたリアルタイム映像演出システム</title>
+<meta name="description" content="単眼映像から推定した人体メッシュを Unreal Engine の物理シミュレーションに流し込み、遮蔽や衝突を伴う映像演出をつくるシステム（SI2026 1B5-17）">
+<meta property="og:title" content="単眼 Human Mesh Recovery を用いたリアルタイム映像演出システム">
+<meta property="og:description" content="量子化 HMR × Unreal Engine による、遮蔽・衝突を伴うリアルタイム映像演出">
+<meta property="og:image" content="posters/pose2_p01_ballpool.jpg">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f5f6f8;
+    --fg: #1d1f23;
+    --muted: #5d6470;
+    --line: #e3e6eb;
+    --accent: #1f3a8a;
+    --accent-soft: #e8edfb;
+    --radius: 10px;
+    --maxw: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    line-height: 1.75; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+  section { padding: 56px 0; }
+  section.alt { background: var(--bg-alt); }
+  h2 { font-size: 1.5rem; margin: 0 0 8px; letter-spacing: .02em; }
+  h2 + .lead { color: var(--muted); margin: 0 0 28px; }
+
+  /* header */
+  header { padding: 64px 0 32px; text-align: center; }
+  header h1 { font-size: clamp(1.5rem, 3.4vw, 2.3rem); line-height: 1.4; margin: 0 0 6px; }
+  header .en { font-size: clamp(1rem, 2vw, 1.25rem); color: var(--muted); margin: 0 0 22px; font-weight: 500; }
+  .authors { font-size: 1.1rem; margin: 0; }
+  .authors sup { color: var(--muted); }
+  .affil { color: var(--muted); margin: 2px 0 6px; }
+  .si-logo { position: absolute; top: 16px; right: 20px; }
+  .si-logo img { height: 80px; width: auto; display: block; }
+  @media (max-width: 700px) { .si-logo img { height: 52px; } header { padding-top: 84px; } }
+  .venue { display: inline-block; margin-top: 6px; padding: 2px 12px; border-radius: 999px;
+           background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .95rem; }
+  .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px;
+         background: var(--fg); color: #fff; text-decoration: none; font-weight: 600; font-size: .95rem; }
+  .btn:hover { background: #3a3f48; }
+  .btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* teaser */
+  .teaser video { width: 100%; display: block; border-radius: var(--radius); background: #000; }
+  .caption { color: var(--muted); font-size: .92rem; margin-top: 10px; text-align: center; }
+
+  .abstract p { margin: 0 0 1em; text-align: justify; }
+  .overview img { width: 100%; display: block; background: #fff; border-radius: var(--radius);
+                  border: 1px solid var(--line); padding: 12px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .step b { display: block; color: var(--accent); margin-bottom: 4px; }
+  .step span { font-size: .92rem; color: var(--muted); }
+
+  /* tabs */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab { border: 1px solid var(--line); background: #fff; color: var(--fg); border-radius: 999px;
+         padding: 7px 16px; font: inherit; font-size: .93rem; cursor: pointer; }
+  .tab:hover { border-color: var(--accent); }
+  .tab[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tab-desc { color: var(--muted); margin: 0 0 18px; min-height: 1.75em; }
+
+  .grid { display: grid; gap: 12px; }
+  .grid.g4 { grid-template-columns: repeat(4, 1fr); }
+  .grid.g3 { grid-template-columns: repeat(3, 1fr); }
+  .tile { position: relative; margin: 0; cursor: zoom-in; }
+  .tile video { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 8px;
+                background: #ccc; object-fit: cover; }
+  .tile figcaption { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+
+  /* results */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .stat .num { font-size: 1.9rem; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .stat .num small { font-size: 1rem; font-weight: 600; }
+  .stat .lbl { font-size: .9rem; color: var(--muted); margin-top: 4px; }
+  .note { font-size: .88rem; color: var(--muted); margin-top: 14px; }
+
+  pre.bib { background: #1d1f23; color: #e8e8e8; padding: 18px; border-radius: var(--radius);
+            overflow-x: auto; font-size: .85rem; line-height: 1.55; margin: 0; }
+  .bib-box { position: relative; }
+  .bib-copy { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 6px;
+              background: rgba(255,255,255,.08); color: #cfd3da; border: 1px solid rgba(255,255,255,.15);
+              border-radius: 6px; padding: 5px 9px; font: inherit; font-size: .8rem; cursor: pointer;
+              opacity: .55; transition: opacity .15s, background .15s; }
+  .bib-box:hover .bib-copy, .bib-copy:focus-visible { opacity: 1; }
+  .bib-copy:hover { background: rgba(255,255,255,.16); }
+  .bib-copy svg { width: 14px; height: 14px; fill: currentColor; }
+
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
+
+  /* lightbox */
+  dialog { border: 0; padding: 0; background: transparent; max-width: min(1280px, 94vw); width: 94vw; }
+  dialog::backdrop { background: rgba(0,0,0,.82); }
+  dialog video { width: 100%; display: block; border-radius: 8px; background: #000; }
+  dialog .dlg-cap { color: #eee; text-align: center; margin-top: 8px; font-size: .95rem; }
+  dialog .close { position: absolute; top: -40px; right: 0; background: none; border: 0; color: #fff;
+                  font-size: 2rem; cursor: pointer; line-height: 1; }
+
+  @media (max-width: 860px) {
+    .grid.g4, .grid.g3, .stats, .steps { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .grid.g4, .grid.g3, .stats, .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1>単眼 Human Mesh Recovery を用いた<br>リアルタイム映像演出システム</h1>
+  <p class="en">A Real-Time Stage Visual Effects System Using Monocular Human Mesh Recovery</p>
+  <p class="authors">木村 優汰<sup>1,2</sup>　小島 諒介<sup>1,2</sup></p>
+  <p class="affil"><sup>1</sup>京都大学　<sup>2</sup>理化学研究所</p>
+  <a class="si-logo" href="https://si2026.sice-si.org/" title="SI2026 公式サイト">
+    <img src="img/si2026_logo.png" alt="SI2026 OSAKA">
+  </a>
+  <span class="venue">第27回計測自動制御学会システムインテグレーション部門講演会 (SI2026)　1B5-17</span>
+
+  <div class="links">
+    <a class="btn" href="https://drive.google.com/file/d/1abdADyrS5j_-mOSZq6a9mv4XBnpAOiBG/view?usp=sharing">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg>
+      Poster</a>
+    <a class="btn" href="https://github.com/gyantic/research_repo_hmr">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      Code</a>
+    <a class="btn" href="https://huggingface.co/kimurakmkm123/research_repo_hmr">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-3.5 7a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm7 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM12 18c-2.6 0-4.6-1.6-5.2-3.6h10.4C16.6 16.4 14.6 18 12 18z"/></svg>
+      Weights</a>
+    <a class="btn" href="#demos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      Demos</a>
+  </div>
+</header>
+
+<section class="wrap teaser" style="padding-top:8px">
+  <video src="videos/pose2_p01_ballpool.mp4" poster="posters/pose2_p01_ballpool.jpg"
+         autoplay muted loop playsinline preload="auto"></video>
+  <p class="caption">単眼映像から推定した人体メッシュで仮想空間の衣装・物体を駆動し、実写映像に重ねた例（BallPool）。ボールは身体と衝突して跳ね返る。</p>
+</section>
+
+<section class="alt">
+  <div class="wrap abstract">
+    <h2>概要</h2>
+    <p>舞台やライブの映像演出では、出演者の動きに連動する CG を実写映像に重ねたいという需要があります。CG が体の後ろに回り込む、体に当たって跳ね返るといった表現には、2 次元の関節追従や単純な重畳では足りず、身体と仮想物体の奥行き・遮蔽・接触を 3 次元で扱う必要があります。</p>
+    <p>本研究では、単眼映像から Human Mesh Recovery（HMR）で SMPL 人体メッシュを推定し、Unreal Engine 上の仮想空間へ配信して物理シミュレーションとレンダリングを行い、クロマキー合成で元映像に重畳する演出システムを構築しました。HMR モデル SAT-HMR には INT8 動的量子化と部位別の <code>torch.compile</code> を適用し、精度をほぼ保ったまま単一 GPU（RTX 4070）でのリアルタイム推論を実現しています。</p>
+  </div>
+</section>
+
+<section class="wrap overview">
+  <h2>システム構成</h2>
+  <p class="lead">入力映像 → 量子化 HMR → UDP 配信 → 仮想空間での駆動・描画 → クロマキー合成</p>
+  <img src="img/system_overview.png" alt="システム全体像：入力映像を量子化HMRモデルでSMPLパラメータに変換し、Unreal Engine の仮想空間で描画、クロマキー合成で元映像に重畳する" loading="lazy">
+  <div class="steps">
+    <div class="step"><b>(1) 量子化 HMR</b><span>SAT-HMR の線形層を INT8 化（W8A8）し、Encoder / Decoder / Heads を個別にコンパイル</span></div>
+    <div class="step"><b>(2) UDP 配信</b><span>24 関節のクオータニオン 96 値 + ルート位置 3 値を 1 パケットで送信</span></div>
+    <div class="step"><b>(3) 仮想空間</b><span>SMPL と同じ骨格のメッシュを駆動し、ボーン単位の近似形状で衝突判定</span></div>
+    <div class="step"><b>(4) 合成</b><span>グリーンバックで描画した結果をクロマキーで抜き、元映像に重畳</span></div>
+  </div>
+</section>
+
+<section class="alt" id="demos">
+  <div class="wrap">
+    <h2>演出デモ</h2>
+    <p class="lead">CMU Panoptic Studio の 8 シーケンス × 6 種類の演出。動画をクリックすると拡大表示します。</p>
+    <div class="tabs" role="tablist" id="effectTabs"></div>
+    <p class="tab-desc" id="effectDesc"></p>
+    <div class="grid g4" id="effectGrid"></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>同一動作での演出比較</h2>
+  <p class="lead">1 つのシーケンスに 6 種類の演出を適用した結果を並べて表示します。</p>
+  <div class="tabs" role="tablist" id="seqTabs"></div>
+  <div class="grid g3" id="seqGrid"></div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>主な結果</h2>
+    <p class="lead">SAT-HMR（INT8 + 部位別コンパイル）、RTX 4070、バッチサイズ 1、3DPW テストセットでの評価</p>
+    <div class="stats">
+      <div class="stat"><div class="num">31.29<small> ms</small></div><div class="lbl">推論時間（中央値）<br>RTF 0.94・約 32 fps</div></div>
+      <div class="stat"><div class="num">42.4<small> mm</small></div><div class="lbl">PA-MPJPE<br>fp32 比の劣化 0.8 mm</div></div>
+      <div class="stat"><div class="num">×17</div><div class="lbl">コンパイルなし INT8<br>（525.8 ms）からの高速化</div></div>
+      <div class="stat"><div class="num">253<small> MB</small></div><div class="lbl">モデルサイズ<br>fp32 の 916.5 MB から縮小</div></div>
+    </div>
+    <p class="note">推論時間はモデル推論単体の値です。同一マシンで Unreal Engine を同時実行した場合は 43.36 ms（RTF 1.30）に増加します。</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>BibTeX</h2>
+  <div class="bib-box">
+  <button class="bib-copy" id="copyBib" aria-label="BibTeX をコピー">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z"/></svg>
+    <span>Copy</span>
+  </button>
+  <pre class="bib" id="bib">@inproceedings{kimura2026hmrstage,
+  title     = {単眼 Human Mesh Recovery を用いたリアルタイム映像演出システム},
+  author    = {木村 優汰 and 小島 諒介},
+  booktitle = {第27回計測自動制御学会システムインテグレーション部門講演会 (SI2026)},
+  note      = {1B5-17},
+  year      = {2026}
+}</pre>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    デモ映像の入力には <a href="http://domedb.perception.cs.cmu.edu/">CMU Panoptic Studio Dataset</a>（H. Joo et al., IEEE TPAMI 2019）を使用しています。
+    HMR モデルは <a href="https://github.com/ChiSu001/SAT-HMR">SAT-HMR</a>（C. Su et al., CVPR 2025）を利用しています。
+  </div>
+</footer>
+
+<dialog id="lightbox">
+  <button class="close" aria-label="閉じる">&times;</button>
+  <video controls autoplay muted loop playsinline></video>
+  <div class="dlg-cap"></div>
+</dialog>
+
+<script>
+const EFFECTS = [
+  { id: 'normal',         name: 'Normal',      desc: '人物の動きに追従する 3D 衣装の重畳。' },
+  { id: 'orbit',          name: 'SphereOrbit', desc: '人物の周囲を周回する球。体の前後を通るときの遮蔽（奥行き関係）を確認できる。' },
+  { id: 'rock_collision', name: 'RockDrop',    desc: '頭上から落下する岩。腕や胴体に当たると侵入が抑えられ、軌道が変わる。' },
+  { id: 'multirock',      name: 'MultiRock',   desc: '複数の岩が同時に落下し、身体と衝突する。' },
+  { id: 'ballrain',       name: 'BallRain',    desc: 'カラフルなボールが降り注ぎ、身体に当たって跳ね返る。' },
+  { id: 'ballpool',       name: 'BallPool',    desc: '足元のボールプールと降ってくるボール。身体の動きでボールが押しのけられる。' },
+];
+const SEQS = ['pose1_p01','pose2_p01','pose2_p07','pose3_p02','pose4_p01','pose4_p03','pose4_p04','pose5_p03'];
+const seqLabel = s => s.replace(/^pose(\d)_p0?(\d+)$/, 'pose$1 / person $2');
+
+// Play only what is on screen, so at most a handful of videos decode at once.
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    const v = e.target;
+    if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+  }
+}, { threshold: 0.25 });
+
+function tile(seq, eff, caption) {
+  const fig = document.createElement('figure');
+  fig.className = 'tile';
+  const v = document.createElement('video');
+  v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+  v.poster = `posters/${seq}_${eff.id}.jpg`;
+  v.src = `videos/${seq}_${eff.id}.mp4`;
+  v.setAttribute('aria-label', `${eff.name} – ${seqLabel(seq)}`);
+  const cap = document.createElement('figcaption');
+  cap.textContent = caption;
+  fig.append(v, cap);
+  fig.addEventListener('click', () => openLightbox(v.src, `${eff.name} – ${seqLabel(seq)}`));
+  io.observe(v);
+  return fig;
+}
+
+function clearGrid(grid) {
+  grid.querySelectorAll('video').forEach(v => { io.unobserve(v); v.pause(); v.removeAttribute('src'); v.load(); });
+  grid.replaceChildren();
+}
+
+function makeTabs(container, items, label, onSelect) {
+  items.forEach((item, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.setAttribute('role', 'tab');
+    b.textContent = label(item);
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      container.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+      b.setAttribute('aria-selected', 'true');
+      onSelect(item);
+    });
+    container.append(b);
+  });
+  onSelect(items[0]);
+}
+
+const effectGrid = document.getElementById('effectGrid');
+makeTabs(document.getElementById('effectTabs'), EFFECTS, e => e.name, eff => {
+  document.getElementById('effectDesc').textContent = eff.desc;
+  clearGrid(effectGrid);
+  SEQS.forEach(s => effectGrid.append(tile(s, eff, seqLabel(s))));
+});
+
+const seqGrid = document.getElementById('seqGrid');
+makeTabs(document.getElementById('seqTabs'), SEQS, seqLabel, seq => {
+  clearGrid(seqGrid);
+  EFFECTS.forEach(eff => seqGrid.append(tile(seq, eff, eff.name)));
+});
+
+const dlg = document.getElementById('lightbox');
+const dlgVideo = dlg.querySelector('video');
+function openLightbox(src, caption) {
+  dlgVideo.src = src;
+  dlg.querySelector('.dlg-cap').textContent = caption;
+  dlg.showModal();
+  dlgVideo.play().catch(() => {});
+}
+dlg.querySelector('.close').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { dlgVideo.pause(); dlgVideo.removeAttribute('src'); dlgVideo.load(); });
+
+document.getElementById('copyBib').addEventListener('click', async e => {
+  const btn = e.currentTarget, label = btn.querySelector('span');
+  const pre = document.getElementById('bib');
+  try {
+    await navigator.clipboard.writeText(pre.textContent);
+  } catch {
+    // Fallback for non-HTTPS pages, where the Clipboard API is unavailable.
+    const r = document.createRange(); r.selectNodeContents(pre);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    document.execCommand('copy'); sel.removeAllRanges();
+  }
+  label.textContent = 'Copied!';
+  setTimeout(() => label.textContent = 'Copy', 1500);
+});
+</script>
+</body>
+</html>
