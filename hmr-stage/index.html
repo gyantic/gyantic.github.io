@@ -32,6 +32,7 @@
   h1, h2, .en, .venue, .caption, .lead, .step, .lbl, figcaption { text-wrap: balance; }
   p { text-wrap: pretty; }
   .nb { display: inline-block; }
+  .nw { white-space: nowrap; }
   a { color: var(--accent); }
   .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
   section, section.wrap { padding-top: 56px; padding-bottom: 56px; }
@@ -61,7 +62,7 @@
   .teaser video { width: 100%; display: block; border-radius: var(--radius); background: #000; }
   .caption { color: var(--muted); font-size: .92rem; margin-top: 10px; text-align: center; }
 
-  .abstract p { margin: 0 0 1em; text-align: justify; }
+  .abstract p { margin: 0 0 1em; }
   .overview img { width: 100%; display: block; background: #fff; border-radius: var(--radius);
                   border: 1px solid var(--line); padding: 12px; }
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
@@ -131,6 +132,7 @@
     .grid.g4, .grid.g3, .grid.cmp, .stats, .steps { grid-template-columns: 1fr; }
     .grid.cmp .tile.input { grid-column: auto; }
   }
+  @media (max-width: 700px) { pre.bib { padding-top: 48px; } }
 </style>
 </head>
 <body>
@@ -171,7 +173,7 @@
   <div class="wrap abstract">
     <h2>概要</h2>
     <p>舞台やライブの映像演出では、出演者の動きに連動する CG を実写映像に重ねたいという需要があります。CG が体の後ろに回り込む、体に当たって跳ね返るといった表現には、2 次元の関節追従や単純な重畳では足りず、身体と仮想物体の奥行き・遮蔽・接触を 3 次元で扱う必要があります。</p>
-    <p>本研究では、単眼映像から Human Mesh Recovery（HMR）で SMPL 人体メッシュを推定し、Unreal Engine 上の仮想空間へ配信して物理シミュレーションとレンダリングを行い、クロマキー合成で元映像に重畳する演出システムを構築しました。HMR モデル SAT-HMR には INT8 動的量子化と部位別の <code>torch.compile</code> を適用し、精度をほぼ保ったまま単一 GPU（RTX 4070）でのリアルタイム推論を実現しています。</p>
+    <p>本研究では、単眼映像から Human Mesh Recovery（HMR）で SMPL 人体メッシュを推定し、Unreal Engine 上の仮想空間へ配信して物理シミュレーションとレンダリングを行い、クロマキー合成で元映像に重畳する演出システムを構築しました。HMR モデル <span class="nw">SAT-HMR</span> には INT8 動的量子化と部位別の <code>torch.compile</code> を適用し、精度をほぼ保ったまま単一 GPU（RTX 4070）でのリアルタイム推論を実現しています。</p>
   </div>
 </section>
 
@@ -179,7 +181,7 @@
   <h2>システム構成</h2>
   <img src="img/system_overview.png" alt="システム全体像：入力映像を量子化HMRモデルでSMPLパラメータに変換し、Unreal Engine の仮想空間で描画、クロマキー合成で元映像に重畳する" loading="lazy">
   <div class="steps">
-    <div class="step"><b>(1) 量子化 HMR</b><span>SAT-HMR の線形層を INT8 化（W8A8）し、Encoder / Decoder / Heads を個別にコンパイル</span></div>
+    <div class="step"><b>(1) 量子化 HMR</b><span><span class="nw">SAT-HMR</span> の線形層を INT8 化（W8A8）し、Encoder / Decoder / Heads を個別にコンパイル</span></div>
     <div class="step"><b>(2) UDP 配信</b><span>24 関節のクオータニオン 96 値 + ルート位置 3 値を 1 パケットで送信</span></div>
     <div class="step"><b>(3) 仮想空間</b><span>SMPL と同じ骨格のメッシュを駆動し、ボーン単位の近似形状で衝突判定</span></div>
     <div class="step"><b>(4) 合成</b><span>グリーンバックで描画した結果をクロマキーで抜き、元映像に重畳</span></div>
@@ -206,7 +208,7 @@
 <section class="alt">
   <div class="wrap">
     <h2>主な結果</h2>
-    <p class="lead">SAT-HMR（INT8 + 部位別コンパイル）、RTX 4070、バッチサイズ 1、3DPW テストセットでの評価</p>
+    <p class="lead"><span class="nw">SAT-HMR</span>（INT8 + 部位別コンパイル）、RTX 4070、バッチサイズ 1、3DPW テストセットでの評価</p>
     <div class="stats">
       <div class="stat"><div class="num">31.29<small> ms</small></div><div class="lbl">推論時間（中央値）<br>RTF 0.94・約 32 fps</div></div>
       <div class="stat"><div class="num">42.4<small> mm</small></div><div class="lbl">PA-MPJPE<br>fp32 比の劣化 0.8 mm</div></div>
@@ -238,7 +240,7 @@
   <div class="wrap">
     <ul class="credits">
       <li>演出デモの入力映像：<a href="http://domedb.perception.cs.cmu.edu/">CMU Panoptic Studio Dataset</a>（H. Joo et al., IEEE TPAMI 2019）</li>
-      <li>HMR モデル：<a href="https://github.com/ChiSu001/SAT-HMR">SAT-HMR</a>（C. Su et al., CVPR 2025）</li>
+      <li>HMR モデル：<a href="https://github.com/ChiSu001/SAT-HMR"><span class="nw">SAT-HMR</span></a>（C. Su et al., CVPR 2025）</li>
     </ul>
   </div>
 </footer>
