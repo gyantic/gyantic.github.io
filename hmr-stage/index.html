@@ -164,7 +164,7 @@
 <section class="wrap teaser" style="padding-top:8px">
   <video src="videos/pose2_p01_ballpool.mp4" poster="posters/pose2_p01_ballpool.jpg"
          autoplay muted loop playsinline preload="auto"></video>
-  <p class="caption">単眼映像から推定した人体メッシュで仮想空間の衣装・物体を駆動し、実写映像に重ねた例（BallPool）。ボールは身体と衝突して跳ね返る。</p>
+  <p class="caption">単眼映像から推定した人体メッシュによる衣装・仮想物体の駆動と実写映像への重畳（BallPool）</p>
 </section>
 
 <section class="alt">
@@ -189,7 +189,7 @@
 <section class="alt" id="demos">
   <div class="wrap">
     <h2>演出デモ</h2>
-    <p class="lead">CMU Panoptic Studio の 8 シーケンス × 6 種類の演出。動画をクリックすると拡大表示します。</p>
+    <p class="lead">CMU Panoptic Studio の 8 シーケンス × 6 種類の演出（クリックで拡大表示）</p>
     <div class="tabs" role="tablist" id="effectTabs"></div>
     <p class="tab-desc" id="effectDesc"></p>
     <div class="grid g4" id="effectGrid"></div>
@@ -198,7 +198,7 @@
 
 <section class="wrap">
   <h2>同一動作での演出比較</h2>
-  <p class="lead">左が元の入力動画（CMU Panoptic Studio）、右が同じ入力に 6 種類の演出を適用した結果です。再生位置は入力動画に揃えています。</p>
+  <p class="lead">左：元の入力動画（CMU Panoptic Studio）、右：同一入力への 6 種類の演出の適用結果（再生位置は入力動画に同期）</p>
   <div class="tabs" role="tablist" id="seqTabs"></div>
   <div class="grid cmp" id="seqGrid"></div>
 </section>
@@ -213,7 +213,7 @@
       <div class="stat"><div class="num">×17</div><div class="lbl">コンパイルなし INT8<br>（525.8 ms）からの高速化</div></div>
       <div class="stat"><div class="num">253<small> MB</small></div><div class="lbl">モデルサイズ<br>fp32 の 916.5 MB から縮小</div></div>
     </div>
-    <p class="note">推論時間はモデル推論単体の値です。同一マシンで Unreal Engine を同時実行した場合は 43.36 ms（RTF 1.30）に増加します。</p>
+    <p class="note">推論時間はモデル推論単体の値（同一マシンでの Unreal Engine 同時実行時は 43.36 ms・RTF 1.30）</p>
   </div>
 </section>
 
@@ -251,12 +251,12 @@
 
 <script>
 const EFFECTS = [
-  { id: 'normal',         name: 'Normal',      desc: '人物の動きに追従する 3D 衣装の重畳。' },
-  { id: 'orbit',          name: 'SphereOrbit', desc: '人物の周囲を周回する球。体の前後を通るときの遮蔽（奥行き関係）を確認できる。' },
-  { id: 'rock_collision', name: 'RockDrop',    desc: '頭上から落下する岩。腕や胴体に当たると侵入が抑えられ、軌道が変わる。' },
-  { id: 'multirock',      name: 'MultiRock',   desc: '複数の岩が絶えず降り注ぎ、腕や胴体に当たると跳ね返る。' },
-  { id: 'ballrain',       name: 'BallRain',    desc: 'カラフルなボールが絶えず降り注ぎ、身体に当たって跳ね返る。' },
-  { id: 'ballpool',       name: 'BallPool',    desc: '足元のボールプールと降ってくるボール。身体の動きでボールが押しのけられる。' },
+  { id: 'normal',         name: 'Normal',      desc: '人物の動きに追従する 3D 衣装の重畳' },
+  { id: 'orbit',          name: 'SphereOrbit', desc: '人物の周囲を周回する球と、体の前後を通過する際の遮蔽（奥行き関係）' },
+  { id: 'rock_collision', name: 'RockDrop',    desc: '頭上から落下する岩と、腕や胴体との衝突による軌道変化' },
+  { id: 'multirock',      name: 'MultiRock',   desc: '絶えず降り注ぐ複数の岩と、腕や胴体との衝突による跳ね返り' },
+  { id: 'ballrain',       name: 'BallRain',    desc: '絶えず降り注ぐカラフルなボールと、身体との衝突による跳ね返り' },
+  { id: 'ballpool',       name: 'BallPool',    desc: '足元のボールプールと降ってくるボール、身体の動きによるボールの押しのけ' },
 ];
 const SEQS = ['pose1_p01','pose2_p01','pose2_p07','pose3_p02','pose4_p01','pose4_p03','pose4_p04','pose5_p03'];
 const seqLabel = s => s.replace(/^pose(\d)_p0?(\d+)$/, 'pose$1 / person $2');
