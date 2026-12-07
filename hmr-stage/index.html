@@ -191,7 +191,7 @@
 <section class="alt" id="demos">
   <div class="wrap">
     <h2>演出デモ</h2>
-    <p class="lead">CMU Panoptic Studio の 8 シーケンス × 6 種類の演出（クリックで拡大表示）</p>
+    <p class="lead">CMU Panoptic Studio の 12 シーケンス × 6 種類の演出（クリックで拡大表示）</p>
     <div class="tabs" role="tablist" id="effectTabs"></div>
     <p class="tab-desc" id="effectDesc"></p>
     <div class="grid g4" id="effectGrid"></div>
@@ -260,7 +260,7 @@ const EFFECTS = [
   { id: 'ballrain',       name: 'BallRain',    desc: '絶えず降り注ぐカラフルなボールと、身体との衝突による跳ね返り' },
   { id: 'ballpool',       name: 'BallPool',    desc: '足元のボールプールと降ってくるボール、身体の動きによるボールの押しのけ' },
 ];
-const SEQS = ['pose1_p01','pose2_p01','pose2_p07','pose3_p02','pose4_p01','pose4_p03','pose4_p04','pose5_p03'];
+const SEQS = ['pose1_p01','pose1_p02','pose2_p01','pose2_p06','pose2_p07','pose3_p01','pose3_p02','pose4_p01','pose4_p03','pose4_p04','pose5_p01','pose5_p03'];
 const seqLabel = s => s.replace(/^pose(\d)_p0?(\d+)$/, 'pose$1 / person $2');
 
 // Play only what is on screen, so at most a handful of videos decode at once.
